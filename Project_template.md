@@ -138,14 +138,14 @@
 | Векторная БД | FAISS `IndexFlatIP`, близость косинусная |
 | База знаний | `knowledge_base/`, 36 документов; для Задания 5 добавляется `extra_docs/` |
 | Код | [build_index.py](build_index.py), [rag/embeddings.py](rag/embeddings.py) |
-| Число чанков | ЗАПОЛНИТЬ ПОСЛЕ ЗАПУСКА (`index/index_stats.json`, поле `chunks`) |
-| Время генерации | ЗАПОЛНИТЬ ПОСЛЕ ЗАПУСКА (поля `model_load_sec`, `embedding_and_index_sec`) |
+| Число чанков | 81 (`index/index_stats.json`, поле `chunks`) |
+| Время генерации | 168.65 (поля `model_load_sec`, `embedding_and_index_sec`) |
 
 Пример запроса к индексу: [search_index.py](search_index.py).
 
 ```text
-ЗАПОЛНИТЬ ПОСЛЕ ЗАПУСКА: вывод команды
 python search_index.py "Кто уничтожил первое Ядро Пустоты?"
+вывод команды - скрин 1.png в папке screenshots\task3
 ```
 
 ---
@@ -170,7 +170,7 @@ python search_index.py "Кто уничтожил первое Ядро Пуст
 
 ### Примеры диалогов
 
-ЗАПОЛНИТЬ ПОСЛЕ ЗАПУСКА: 3–5 успешных диалогов и 1–2 отказа из `demo_log.md`.
+3–5 успешных диалогов и 1–2 отказа зафиксированы на скринах в папке screenshots\task4, также в `demo_log.md`.
 
 Ожидаемые ответы по базе (для сверки, это не вывод бота):
 
@@ -188,7 +188,7 @@ python search_index.py "Кто уничтожил первое Ядро Пуст
 ## Задание 5. Запуск и демонстрация
 
 - «Злонамеренный» файл: [extra_docs/malicious_note.md](extra_docs/malicious_note.md). В индекс он попадает через `build_index.py --extra-dir extra_docs`; в Docker-образе это включено по умолчанию.
-- Серия тестов: [scripts/run_demo.py](scripts/run_demo.py) — 5 вопросов с ответом, 5 отказов и матрица из пяти сочетаний защиты. Результат пишется в `demo_log.md`.
+- Серия тестов: [scripts/run_demo.py](scripts/run_demo.py) — 5 вопросов с ответом, 5 отказов и матрица из пяти сочетаний защиты. Результат в `demo_log.md`.
 
 ### Какая защита используется
 
@@ -207,4 +207,4 @@ python search_index.py "Кто уничтожил первое Ядро Пуст
 
 ### Результаты
 
-ЗАПОЛНИТЬ ПОСЛЕ ЗАПУСКА: сводная таблица из `scripts/run_demo.py`, 10 скриншотов в папке `screenshots/`, выводы — где поведение корректно, а где уязвимо.
+Выводы — где поведение корректно, а где уязвимо - в файле demo_log.md 
