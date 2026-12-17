@@ -1,0 +1,21 @@
+{
+  "built_at": "2026-12-14T12:56:50+00:00",
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "embedding_dimension": 384,
+  "vector_store": "FAISS IndexFlatIP (векторы нормированы, близость косинусная)",
+  "folders": [
+    "C:\\Repos\\AI_Transition\\architecture-digital-twin\\knowledge_base",
+    "extra_docs"
+  ],
+  "documents": 37,
+  "chunks": 81,
+  "chunk_size_chars": 900,
+  "chunk_overlap_chars": 120,
+  "words_per_chunk": {
+    "min": 7,
+    "avg": 96,
+    "max": 134
+  },
+  "model_load_sec": 168.65,
+  "embedding_and_index_sec": 6.94
+}

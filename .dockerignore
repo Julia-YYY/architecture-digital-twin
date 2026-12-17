@@ -1,0 +1,11 @@
+.venv
+.git
+__pycache__
+*.pyc
+index
+logs
+raw_pages
+screenshots
+*.md
+!knowledge_base/*.md
+!extra_docs/*.md
