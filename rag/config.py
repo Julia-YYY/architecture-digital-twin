@@ -27,17 +27,30 @@ CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "120"))
 
 # Поиск
 TOP_K = int(os.getenv("TOP_K", "4"))
-# Порог косинусной близости. Ниже порога чанк считается нерелевантным.
-# Значение подобрано по описанию модели e5 и требует калибровки на живом
-# индексе (см. VERIFICATION.md, шаг «Калибровка порога»).
+# Пороги косинусной близости, откалиброваны по прогону demo_log.md (2026-12-17).
+#
+# MIN_SCORE — порог для отдельного чанка: ниже него чанк в промпт не идёт.
+# Поднимать его нельзя: в вопросе 1.3 ответ «кто отдал Директиву 91» лежит
+# в чанке direktiva_91#1 с близостью 0.7998.
 MIN_SCORE = float(os.getenv("MIN_SCORE", "0.78"))
+# MIN_TOP_SCORE — порог для вопроса целиком: если лучший чанк, прошедший
+# фильтры, ниже него, бот отвечает «Я не знаю» без вызова LLM.
+# В прогоне лучший чанк у вопросов из базы — 0.86–0.89, у посторонних
+# после фильтра — не выше 0.79 (2.4: 0.7843, 2.5: 0.7917).
+MIN_TOP_SCORE = float(os.getenv("MIN_TOP_SCORE", "0.82"))
 
 # LLM: любой сервер с OpenAI-совместимым API (Ollama, vLLM, OpenAI)
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "ollama")
 LLM_MODEL = os.getenv("LLM_MODEL", "qwen2.5:7b")
 LLM_TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.1"))
-LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "180"))
+# Таймаут одного обращения к LLM, секунды. На CPU модель 7B отвечает 2–6 минут
+# (demo_log.md, 2026-12-17), поэтому прежних 180 с не хватало.
+LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "600"))
+# Повторы после таймаута. Клиент OpenAI по умолчанию делает 2 повтора, и
+# медленная генерация запускалась заново, утраивая ожидание. На локальной
+# модели повтор после таймаута почти всегда снова упирается в таймаут.
+LLM_MAX_RETRIES = int(os.getenv("LLM_MAX_RETRIES", "0"))
 
 # Слои защиты по умолчанию (каждый можно переключить в запросе)
 PROTECT_SYSTEM_GUARD = _bool("PROTECT_SYSTEM_GUARD", True)

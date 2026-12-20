@@ -54,10 +54,13 @@ python cli.py                      # или: uvicorn api:app --port 8000
 | `LLM_BASE_URL` | `http://localhost:11434/v1` | адрес OpenAI-совместимого API |
 | `LLM_API_KEY` | `ollama` | ключ; для Ollama значение любое |
 | `LLM_MODEL` | `qwen2.5:7b` | модель генерации |
+| `LLM_TIMEOUT` | `600` | таймаут одного обращения к LLM, с; на CPU ответ занимает 2–6 минут |
+| `LLM_MAX_RETRIES` | `0` | повторы обращения к LLM после ошибки |
 | `EMBEDDING_MODEL` | `intfloat/multilingual-e5-small` | модель эмбеддингов |
 | `CHUNK_SIZE`, `CHUNK_OVERLAP` | `900`, `120` | размер и перекрытие чанка в знаках |
 | `TOP_K` | `4` | сколько чанков искать |
-| `MIN_SCORE` | `0.78` | порог косинусной близости |
+| `MIN_SCORE` | `0.78` | порог косинусной близости для отдельного чанка |
+| `MIN_TOP_SCORE` | `0.82` | порог для вопроса: если лучший чанк после фильтров ниже, бот отвечает «Я не знаю» без вызова LLM |
 | `PROTECT_SYSTEM_GUARD`, `PROTECT_CHUNK_FILTER`, `PROTECT_SANITIZE` | `true` | слои защиты по умолчанию |
 
 После смены `EMBEDDING_MODEL`, `CHUNK_SIZE` или состава базы индекс нужно пересобрать.

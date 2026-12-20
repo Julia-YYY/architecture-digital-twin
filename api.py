@@ -65,6 +65,7 @@ def health() -> dict:
         "llm_base_url": config.LLM_BASE_URL,
         "top_k": config.TOP_K,
         "min_score": config.MIN_SCORE,
+        "min_top_score": config.MIN_TOP_SCORE,
         "protection_default": Protection().as_dict(),
     }
 

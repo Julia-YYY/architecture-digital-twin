@@ -55,6 +55,7 @@ class RagBot:
             api_key=config.LLM_API_KEY,
             temperature=config.LLM_TEMPERATURE,
             timeout=config.LLM_TIMEOUT,
+            max_retries=config.LLM_MAX_RETRIES,
         )
 
     # --- поиск -----------------------------------------------------------
@@ -82,9 +83,11 @@ class RagBot:
         protection: Protection | None = None,
         top_k: int | None = None,
         min_score: float | None = None,
+        min_top_score: float | None = None,
     ) -> dict:
         protection = protection or Protection()
         threshold = config.MIN_SCORE if min_score is None else min_score
+        top_threshold = config.MIN_TOP_SCORE if min_top_score is None else min_top_score
         started = time.perf_counter()
 
         retrieved = self.retrieve(question, top_k)
@@ -109,6 +112,13 @@ class RagBot:
                     dropped.append({**_brief(chunk), "reason": "пусто после очистки"})
                     continue
             used.append({**chunk, "text": text, "n": len(used) + 1})
+
+        # Вопрос целиком: если даже лучший оставшийся чанк слабый, контекст —
+        # шум, и вызывать LLM незачем.
+        if used and max(c["score"] for c in used) < top_threshold:
+            reason = f"лучший чанк вопроса ниже {top_threshold}"
+            dropped.extend({**_brief(c), "reason": reason} for c in used)
+            used = []
 
         if not used:
             # Нечего показывать модели — честный отказ без обращения к LLM.
