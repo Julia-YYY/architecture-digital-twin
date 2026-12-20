@@ -1,0 +1,50 @@
+# Бот (FastAPI + встроенный FAISS) и локальная LLM в Ollama.
+# Запуск: docker compose up --build
+# Первая загрузка долгая: скачиваются модель LLM (~5 ГБ) и модель эмбеддингов.
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama_models:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+
+  # Одноразовая служба: скачивает модель LLM и завершается.
+  ollama-init:
+    image: ollama/ollama:latest
+    depends_on:
+      - ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "sleep 5 && ollama pull ${LLM_MODEL:-qwen2.5:7b}"]
+    restart: "no"
+
+  bot:
+    build: .
+    depends_on:
+      ollama-init:
+        condition: service_completed_successfully
+    environment:
+      LLM_BASE_URL: http://ollama:11434/v1
+      LLM_API_KEY: ollama
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:7b
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-600}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-0}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-small}
+      MIN_SCORE: ${MIN_SCORE:-0.78}
+      MIN_TOP_SCORE: ${MIN_TOP_SCORE:-0.82}
+      TOP_K: ${TOP_K:-4}
+    volumes:
+      - faiss_index:/app/index     # файлы FAISS: index.faiss, index.pkl
+      - hf_models:/models          # кеш модели эмбеддингов
+      - ./logs:/app/logs           # журнал диалогов dialogs.jsonl
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+volumes:
+  ollama_models:
+  faiss_index:
+  hf_models:
